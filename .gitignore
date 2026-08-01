@@ -1,0 +1,18 @@
+# Configuração real (nunca commitar - use config.example.yaml como referência)
+scripts/config.yaml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Credenciais / segredos
+*.pem
+*.key
+.env
+
+# SO / editor
+.DS_Store
+Thumbs.db
+.vscode/
