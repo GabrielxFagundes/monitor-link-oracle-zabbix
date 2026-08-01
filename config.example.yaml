@@ -1,0 +1,113 @@
+# Exemplo de configuração para coleta_onprem.py
+# Copie para config.yaml e ajuste para o seu ambiente. NÃO commitar config.yaml
+# real (já está no .gitignore) — apenas este exemplo com dados fictícios.
+
+zabbix:
+  url: "http://10.10.0.9"        # servidor Zabbix on-premises
+  # token de API vem da env var ZABBIX_TOKEN, não fica aqui
+
+output_path: "dashboard/dados.json"
+
+oracle_node:
+  ip: "203.0.113.10"
+  ok: true
+  latency_ms: 7.78
+
+sites:
+  - name: "Matriz"
+    carrier: "NetPrime"
+    oracle_target_ip: "203.0.113.10"
+    core:
+      label: "Matriz - Core Switch"
+      ip: "10.10.10.254"
+      host: "matriz-core"        # nome do host cadastrado no Zabbix
+      mgmt_ip: "10.10.10.254"    # IP de gerência para SSH
+      ssh_user: "monitoring"
+      ssh_key: "~/.ssh/id_monitoring"
+    site_end:
+      ip: "10.10.126.37"
+      host: "matriz-circuito-oracle-site"
+    oracle_end:
+      ip: "10.10.126.38"
+      host: "matriz-circuito-oracle-cloud"
+    hop_rules:
+      - hop: "10.10.126.34"
+        text: "foi pra <b>Matriz x Filial-B - LinkSul</b> e depois usou o <b>NetPrime Filial-B x Oracle Cloud</b> para chegar na Oracle Cloud"
+      - hop: "10.10.126.26"
+        text: "foi pra <b>Matriz x Filial-A - LinkSul</b> e depois usou o <b>ConectaMais Filial-A x Oracle Cloud</b> para chegar na Oracle Cloud"
+    ipsec:
+      label: "Matriz via IPsec (LinkSul/ConectaMais)"
+      ip: "10.10.126.37"
+
+  - name: "Filial-A"
+    carrier: "ConectaMais"
+    oracle_target_ip: "203.0.113.10"
+    core:
+      label: "Filial-A - Core Switch"
+      ip: "10.10.20.254"
+      host: "filiala-core"
+      mgmt_ip: "10.10.20.254"
+      ssh_user: "monitoring"
+      ssh_key: "~/.ssh/id_monitoring"
+    site_end:
+      ip: "10.10.126.25"
+      host: "filiala-circuito-oracle-site"
+    oracle_end:
+      ip: "10.10.126.26"
+      host: "filiala-circuito-oracle-cloud"
+    hop_rules:
+      - hop: "10.10.126.37"
+        text: "foi pra <b>Filial-A x Matriz - LinkSul</b> e depois usou o <b>NetPrime Matriz x Oracle Cloud</b> para chegar na Oracle Cloud"
+    ipsec:
+      label: "Filial-A via IPsec (ConectaMais)"
+      ip: "10.10.126.25"
+
+  - name: "Filial-B"
+    carrier: "NetPrime"
+    oracle_target_ip: "203.0.113.10"
+    core:
+      label: "Filial-B - Core Switch"
+      ip: "10.10.30.254"
+      host: "filialb-core"
+      mgmt_ip: "10.10.30.254"
+      ssh_user: "monitoring"
+      ssh_key: "~/.ssh/id_monitoring"
+    site_end:
+      ip: "10.10.126.33"
+      host: "filialb-circuito-oracle-site"
+    oracle_end:
+      ip: "10.10.126.34"
+      host: "filialb-circuito-oracle-cloud"
+    hop_rules:
+      - hop: "10.10.126.37"
+        text: "foi pra <b>Filial-B x Matriz - LinkSul</b> e depois usou o <b>NetPrime Matriz x Oracle Cloud</b> para chegar na Oracle Cloud"
+    ipsec:
+      label: "Filial-B via IPsec (NetPrime/ConectaMais)"
+      ip: "10.10.126.33"
+
+p2p:
+  - id: "matriz_filialA"
+    title: "Matriz &harr; Filial-A"
+    via: "via LinkSul"
+    latency_ms: 3.4
+    loss_pct: 0.0
+    ipA: { label: "10.10.126.9", ok: true }
+    ipB: { label: "10.10.126.10", ok: true }
+  - id: "matriz_filialB"
+    title: "Matriz &harr; Filial-B"
+    via: "via LinkSul"
+    latency_ms: 1.28
+    loss_pct: 0.0
+    ipA: { label: "10.10.126.13", ok: true }
+    ipB: { label: "10.10.126.14", ok: true }
+
+internet_links:
+  Matriz:
+    - { carrier: "NetPrime", ip: "198.51.100.16", prefix: 28 }
+    - { carrier: "ConectaMais", ip: "198.51.100.32", prefix: 29 }
+    - { carrier: "LinkSul", ip: "198.51.100.40", prefix: 29 }
+  Filial-A:
+    - { carrier: "ConectaMais", ip: "198.51.100.232", prefix: 28 }
+  Filial-B:
+    - { carrier: "ConectaMais", ip: "198.51.100.144", prefix: 29 }
+    - { carrier: "LinkSul", ip: "198.51.100.112", prefix: 29 }
